@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoroFields: Neural Approximation of Generalized Voronoi Diagrams</title>
+  <meta name="description" content="VoroFields approximates generalized Voronoi diagrams with hierarchical neural fields, under arbitrary point-to-site distances.">
+  <meta name="author" content="Panagiotis Rigas">
+  <meta property="og:title" content="VoroFields: Neural Approximation of Generalized Voronoi Diagrams">
+  <meta property="og:description" content="Hierarchical neural fields for generalized Voronoi diagrams.">
+  <meta property="og:image" content="images/teaser.png">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <h1>
+        <span class="acronym">VoroFields</span>
+        <span class="full-title">Neural Approximation of Generalized Voronoi Diagrams</span>
+      </h1>
+
+      <p class="authors">
+        <a href="https://prigas96.github.io/">Panagiotis Rigas</a><sup>1,2</sup>,
+        <a href="https://scholar.google.com/citations?user=C6D6LdoAAAAJ">George Ioannakis</a><sup>3</sup>,
+        <a href="https://cgi.di.uoa.gr/~emiris/">Ioannis Emiris</a><sup>1,2</sup>
+      </p>
+
+      <p class="affiliations">
+        <span><sup>1</sup>National and Kapodistrian University of Athens</span>
+        <span><sup>2</sup>Archimedes, Athena Research Center</span>
+        <span><sup>3</sup>ILSP, Athena Research Center</span>
+      </p>
+
+      <p class="venue">Eurographics 2026, Poster</p>
+
+      <nav class="buttons" aria-label="Paper links">
+        <a class="button" href="https://arxiv.org/pdf/2603.26964">Paper</a>
+        <a class="button" href="https://arxiv.org/abs/2603.26964">arXiv</a>
+        <a class="button" href="#bibtex">BibTeX</a>
+      </nav>
+    </header>
+
+    <figure class="teaser">
+      <img src="images/teaser.png" alt="Voronoi partition of a set of line segments, with curved cell boundaries and pastel-colored cells" width="1469" height="371">
+      <figcaption>Voronoi partition of line segments, induced by learned score functions.</figcaption>
+    </figure>
+
+    <section aria-labelledby="abstract">
+      <h2 id="abstract">Abstract</h2>
+      <p>
+        We introduce VoroFields, a hierarchical neural-field framework for approximating
+        generalized Voronoi diagrams of finite geometric site sets in low-dimensional domains
+        under arbitrary evaluable point-to-site distances. Instead of constructing the diagram
+        combinatorially, VoroFields learns a continuous, differentiable surrogate whose maximizer
+        structure induces the partition implicitly. The Voronoi cells correspond to maximizer
+        regions of the field, with boundaries defined by equal responses between competing sites.
+        A hierarchical decomposition reduces the combinatorial complexity by refining only near
+        envelope transition strata. Experiments across site families and metrics demonstrate
+        accurate recovery of cells and boundary geometry without shape-specific constructions.
+      </p>
+    </section>
+
+    <section aria-labelledby="method">
+      <h2 id="method">Method</h2>
+
+      <p>
+        Each site defines a distance function over the domain. The generalized Voronoi diagram
+        is the projection of their lower envelope: every point belongs to the cell of the site
+        that is closest to it.
+      </p>
+
+      <figure class="narrow">
+        <img src="images/arrangement.png" alt="Three 1D segments, their distance functions, the lower envelope of those functions, and the resulting 1D Voronoi partition" width="991" height="596">
+        <figcaption>
+          Distance functions of 1D segments, their lower envelope, and the projected Voronoi
+          diagram.
+        </figcaption>
+      </figure>
+
+      <p>
+        We approximate the lower envelope with a neural field that outputs one score per site,
+        trained with cross-entropy so that the highest score belongs to the nearest site. The
+        Voronoi cells are the regions where each score is maximal, so the diagram is never
+        constructed explicitly.
+      </p>
+      <p>
+        To scale to many sites, we cluster them with k-means and build a tree of small local
+        fields, so a query goes through a few local decisions instead of one over all sites.
+        Within each node, we concentrate training samples in a thickened band around the Voronoi
+        boundaries, where the nearest site changes.
+      </p>
+
+      <figure class="wide">
+        <img src="images/hierarchy.png" alt="Three panels showing local partitioning around cluster centers, refinement of a boundary region at the next level, and sampling inside a final Voronoi region" width="978" height="296">
+        <figcaption>
+          Hierarchical construction: local partitioning, fat-bisector sampling, and recursive
+          refinement of Voronoi strata.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="results">
+      <h2 id="results">Results</h2>
+      <p>
+        We evaluate on different shapes, with squares, cuboids, ellipses, segments, and
+        non-convex polygons in 2D and 3D, under L<sub>&infin;</sub> and L<sub>2</sub> distances.
+      </p>
+
+      <figure class="results">
+        <div class="results-grid">
+          <img src="images/result-3d-a.jpg" alt="Learned Voronoi surfaces around a 3D box-shaped site, colored teal to pink" width="620" height="620">
+          <img src="images/result-3d-b.jpg" alt="Learned Voronoi surfaces around 3D line segments, colored teal to pink" width="620" height="620">
+          <img src="images/result-2d-a.jpg" alt="Learned Voronoi boundaries between four ellipses in 2D" width="620" height="620">
+          <img src="images/result-2d-b.jpg" alt="Learned Voronoi boundaries between five non-convex polygons in 2D" width="620" height="620">
+        </div>
+        <figcaption>
+          Learned Voronoi diagrams across shape families. Colors encode boundary deviation from
+          ground truth.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="bibtex">
+      <h2 id="bibtex">BibTeX</h2>
+      <div class="bibtex">
+        <button type="button" class="copy" id="copy-bibtex">Copy</button>
+        <pre><code id="bibtex-text">@inproceedings{rigas2026vorofields,
+  title     = {Neural Approximation of Generalized Voronoi Diagrams},
+  author    = {Rigas, Panagiotis and Ioannakis, George and Emiris, Ioannis},
+  booktitle = {Eurographics 2026 -- Posters},
+  publisher = {The Eurographics Association},
+  year      = {2026},
+  doi       = {10.2312/egp.20261003}
+}</code></pre>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        <span>Contact: panagiotis.rigas@athenarc.gr</span>
+        <span><a href="https://prigas96.github.io/">Panagiotis Rigas</a></span>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    document.getElementById("copy-bibtex").addEventListener("click", function () {
+      var button = this;
+      var text = document.getElementById("bibtex-text").textContent;
+      navigator.clipboard.writeText(text).then(function () {
+        button.textContent = "Copied";
+        setTimeout(function () { button.textContent = "Copy"; }, 1500);
+      });
+    });
+  </script>
+</body>
+</html>
