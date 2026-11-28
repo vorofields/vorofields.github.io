@@ -141,7 +141,6 @@ figcaption {
 .teaser {
   margin: 44px 0 10px;
   padding-bottom: 34px;
-  border-bottom: 1px solid var(--line);
 }
 
 .teaser img {
@@ -234,20 +233,6 @@ h2 {
 .copy:focus-visible {
   color: var(--aegean-dark);
   border-color: var(--aegean);
-}
-
-footer {
-  margin-top: 40px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-
-footer p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 1.5em;
 }
 
 @media (max-width: 690px) {
